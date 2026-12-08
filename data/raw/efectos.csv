@@ -1,0 +1,13 @@
+componente,opcion,vel_max,acel,agarre_del,agarre_tras,estabilidad,masa_kg,confianza
+pinon,pequeno,-2,2,0,0,0,0,alta
+pinon,grande,2,-2,0,0,0,0,alta
+neumatico,blando,0,0,2,2,-1,0,alta
+neumatico,duro,0,0,-2,-2,1,0,alta
+eje_trasero,rigido,0,1,1,-1,-1,0,media
+eje_trasero,flexible,0,-1,-1,1,1,0,media
+caster,alto,0,0,2,0,-1,0,media
+caster,bajo,0,0,-1,0,1,0,media
+convergencia,abierta,-1,0,2,0,-1,0,media
+convergencia,cerrada,1,0,-1,0,1,0,media
+lastre,mas,-1,-1,0,0,1,5,alta
+lastre,menos,1,1,0,0,-1,-5,alta
