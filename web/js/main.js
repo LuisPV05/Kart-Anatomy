@@ -60,10 +60,15 @@ for (const c of ['2t', '4t']) {
 }
 
 function construirKart(tipo, cfg) {
-  const base = MODELOS[tipo.ciclo === '4T' ? '4t' : '2t'];
+  const base = MODELOS[tipo.modelo || (tipo.ciclo === '4T' ? '4t' : '2t')];
   if (!base) return new THREE.Group();
   const k = base.clone(true);               // comparte geometría y materiales
   const g = n => k.getObjectByName(n);
+
+  // Tamaño del kart y de las ruedas según el tipo
+  const esc = tipo.escala || 1, sr = tipo.escala_rueda || 1;
+  k.scale.setScalar(esc);
+  k.position.y = (sr - 1) * 0.132 * esc;   // ruedas mas grandes: el chasis sube
 
   // Convergencia (ruedas delanteras, giro en Y)
   const toe = cfg.convergencia === 'cerrada' ? 0.12 : cfg.convergencia === 'abierta' ? -0.12 : 0;
@@ -87,7 +92,7 @@ function construirKart(tipo, cfg) {
   const blando = cfg.neumatico === 'blando', duro = cfg.neumatico === 'duro';
   const f = blando ? 1.15 : duro ? 0.9 : 1;
   for (const s of ['L', 'R']) {
-    for (const n of ['RuedaTras_', 'RuedaDel_']) { const r = g(n + s); if (r) r.scale.z = f; }
+    for (const n of ['RuedaTras_', 'RuedaDel_']) { const r = g(n + s); if (r) r.scale.set(sr, sr, sr * f); }
   }
   const colorGoma = blando ? 0x0a0a0a : duro ? 0x2e3236 : 0x15171a;
   k.traverse(o => {

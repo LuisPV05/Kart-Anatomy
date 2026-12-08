@@ -1,6 +1,8 @@
-id,nombre,ciclo,cilindrada_cc,potencia_cv,rpm_max,cambio,uso
-rental_4t,Kart 4T alquiler,4T,270,9,3600,automatico,ocio
-kc_4t,Kart 4T KC,4T,390,13,3600,automatico,ocio/escuela
-mini_2t,Mini 2T,2T,60,8,13000,directo,infantil
-x30_2t,2T 125 directo,2T,125,28,15000,directo,competicion
-kz_2t,KZ 2T con cambio,2T,125,45,14000,6 marchas,competicion
+id,nombre,ciclo,cilindrada_cc,potencia_cv,rpm_max,cambio,uso,modelo,escala,escala_rueda
+rental_4t,Kart 4T alquiler,4T,270,9,3600,automatico,ocio,4t,1.00,1.00
+kc_4t,Kart 4T KC,4T,390,13,3600,automatico,ocio/escuela,4t,1.00,1.00
+mini_2t,Mini 2T,2T,60,8,13000,directo,infantil,2t,0.78,1.12
+x30_2t,2T 125 directo,2T,125,28,15000,directo,competicion,2t,1.00,1.00
+kz_2t,KZ 2T con cambio,2T,125,45,14000,6 marchas,competicion,2t,1.00,1.00
+super_250,Superkart 250,2T,250,80,12000,6 marchas,competicion,2t,1.10,1.00
+cross_4t,Kart cross buggy,4T,390,13,3600,automatico,off-road,4t,1.05,1.50

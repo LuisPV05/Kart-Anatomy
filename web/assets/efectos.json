@@ -16,7 +16,10 @@
       "potencia_cv": 9,
       "rpm_max": 3600,
       "cambio": "automatico",
-      "uso": "ocio"
+      "uso": "ocio",
+      "modelo": "4t",
+      "escala": 1.0,
+      "escala_rueda": 1.0
     },
     {
       "id": "kc_4t",
@@ -26,7 +29,10 @@
       "potencia_cv": 13,
       "rpm_max": 3600,
       "cambio": "automatico",
-      "uso": "ocio/escuela"
+      "uso": "ocio/escuela",
+      "modelo": "4t",
+      "escala": 1.0,
+      "escala_rueda": 1.0
     },
     {
       "id": "mini_2t",
@@ -36,7 +42,10 @@
       "potencia_cv": 8,
       "rpm_max": 13000,
       "cambio": "directo",
-      "uso": "infantil"
+      "uso": "infantil",
+      "modelo": "2t",
+      "escala": 0.78,
+      "escala_rueda": 1.12
     },
     {
       "id": "x30_2t",
@@ -46,7 +55,10 @@
       "potencia_cv": 28,
       "rpm_max": 15000,
       "cambio": "directo",
-      "uso": "competicion"
+      "uso": "competicion",
+      "modelo": "2t",
+      "escala": 1.0,
+      "escala_rueda": 1.0
     },
     {
       "id": "kz_2t",
@@ -56,7 +68,36 @@
       "potencia_cv": 45,
       "rpm_max": 14000,
       "cambio": "6 marchas",
-      "uso": "competicion"
+      "uso": "competicion",
+      "modelo": "2t",
+      "escala": 1.0,
+      "escala_rueda": 1.0
+    },
+    {
+      "id": "super_250",
+      "nombre": "Superkart 250",
+      "ciclo": "2T",
+      "cilindrada_cc": 250,
+      "potencia_cv": 80,
+      "rpm_max": 12000,
+      "cambio": "6 marchas",
+      "uso": "competicion",
+      "modelo": "2t",
+      "escala": 1.1,
+      "escala_rueda": 1.0
+    },
+    {
+      "id": "cross_4t",
+      "nombre": "Kart cross buggy",
+      "ciclo": "4T",
+      "cilindrada_cc": 390,
+      "potencia_cv": 13,
+      "rpm_max": 3600,
+      "cambio": "automatico",
+      "uso": "off-road",
+      "modelo": "4t",
+      "escala": 1.05,
+      "escala_rueda": 1.5
     }
   ],
   "componentes": {
