@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kart Anatomy</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">
+  { "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  } }
+  </script>
+</head>
+<body>
+  <main id="visor">
+    <div id="vistas">
+      <button data-v="3d">3D</button>
+      <button data-v="lateral">Lateral</button>
+      <button data-v="planta">Planta</button>
+      <button data-v="frontal">Frontal</button>
+      <button data-v="trasera">Trasera</button>
+    </div>
+    <p id="ayuda">Arrastrar: rotar · Rueda: zoom · Clic derecho: desplazar</p>
+  </main>
+  <aside id="panel">
+    <h1>Kart Anatomy</h1>
+    <h2>Tipo de kart</h2>
+    <select id="tipo"></select>
+    <p id="info"></p>
+    <h2>Componentes</h2>
+    <div id="componentes"></div>
+    <h2>Efecto del setup</h2>
+    <div id="efectos"></div>
+    <ul id="notas"></ul>
+    <p class="aviso">Valores de prueba. Cotas y ángulos del 3D están exagerados.</p>
+  </aside>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
