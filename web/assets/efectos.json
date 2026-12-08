@@ -1,0 +1,184 @@
+{
+  "metricas": [
+    "vel_max",
+    "acel",
+    "agarre_del",
+    "agarre_tras",
+    "estabilidad",
+    "masa_kg"
+  ],
+  "tipos": [
+    {
+      "id": "rental_4t",
+      "nombre": "Kart 4T alquiler",
+      "ciclo": "4T",
+      "cilindrada_cc": 270,
+      "potencia_cv": 9,
+      "rpm_max": 3600,
+      "cambio": "automatico",
+      "uso": "ocio"
+    },
+    {
+      "id": "kc_4t",
+      "nombre": "Kart 4T KC",
+      "ciclo": "4T",
+      "cilindrada_cc": 390,
+      "potencia_cv": 13,
+      "rpm_max": 3600,
+      "cambio": "automatico",
+      "uso": "ocio/escuela"
+    },
+    {
+      "id": "mini_2t",
+      "nombre": "Mini 2T",
+      "ciclo": "2T",
+      "cilindrada_cc": 60,
+      "potencia_cv": 8,
+      "rpm_max": 13000,
+      "cambio": "directo",
+      "uso": "infantil"
+    },
+    {
+      "id": "x30_2t",
+      "nombre": "2T 125 directo",
+      "ciclo": "2T",
+      "cilindrada_cc": 125,
+      "potencia_cv": 28,
+      "rpm_max": 15000,
+      "cambio": "directo",
+      "uso": "competicion"
+    },
+    {
+      "id": "kz_2t",
+      "nombre": "KZ 2T con cambio",
+      "ciclo": "2T",
+      "cilindrada_cc": 125,
+      "potencia_cv": 45,
+      "rpm_max": 14000,
+      "cambio": "6 marchas",
+      "uso": "competicion"
+    }
+  ],
+  "componentes": {
+    "caster": {
+      "alto": {
+        "vel_max": 0,
+        "acel": 0,
+        "agarre_del": 2,
+        "agarre_tras": 0,
+        "estabilidad": -1,
+        "masa_kg": 0,
+        "confianza": "media"
+      },
+      "bajo": {
+        "vel_max": 0,
+        "acel": 0,
+        "agarre_del": -1,
+        "agarre_tras": 0,
+        "estabilidad": 1,
+        "masa_kg": 0,
+        "confianza": "media"
+      }
+    },
+    "convergencia": {
+      "abierta": {
+        "vel_max": -1,
+        "acel": 0,
+        "agarre_del": 2,
+        "agarre_tras": 0,
+        "estabilidad": -1,
+        "masa_kg": 0,
+        "confianza": "media"
+      },
+      "cerrada": {
+        "vel_max": 1,
+        "acel": 0,
+        "agarre_del": -1,
+        "agarre_tras": 0,
+        "estabilidad": 1,
+        "masa_kg": 0,
+        "confianza": "media"
+      }
+    },
+    "eje_trasero": {
+      "rigido": {
+        "vel_max": 0,
+        "acel": 1,
+        "agarre_del": 1,
+        "agarre_tras": -1,
+        "estabilidad": -1,
+        "masa_kg": 0,
+        "confianza": "media"
+      },
+      "flexible": {
+        "vel_max": 0,
+        "acel": -1,
+        "agarre_del": -1,
+        "agarre_tras": 1,
+        "estabilidad": 1,
+        "masa_kg": 0,
+        "confianza": "media"
+      }
+    },
+    "lastre": {
+      "mas": {
+        "vel_max": -1,
+        "acel": -1,
+        "agarre_del": 0,
+        "agarre_tras": 0,
+        "estabilidad": 1,
+        "masa_kg": 5,
+        "confianza": "alta"
+      },
+      "menos": {
+        "vel_max": 1,
+        "acel": 1,
+        "agarre_del": 0,
+        "agarre_tras": 0,
+        "estabilidad": -1,
+        "masa_kg": -5,
+        "confianza": "alta"
+      }
+    },
+    "neumatico": {
+      "blando": {
+        "vel_max": 0,
+        "acel": 0,
+        "agarre_del": 2,
+        "agarre_tras": 2,
+        "estabilidad": -1,
+        "masa_kg": 0,
+        "confianza": "alta"
+      },
+      "duro": {
+        "vel_max": 0,
+        "acel": 0,
+        "agarre_del": -2,
+        "agarre_tras": -2,
+        "estabilidad": 1,
+        "masa_kg": 0,
+        "confianza": "alta"
+      }
+    },
+    "pinon": {
+      "pequeno": {
+        "vel_max": -2,
+        "acel": 2,
+        "agarre_del": 0,
+        "agarre_tras": 0,
+        "estabilidad": 0,
+        "masa_kg": 0,
+        "confianza": "alta"
+      },
+      "grande": {
+        "vel_max": 2,
+        "acel": -2,
+        "agarre_del": 0,
+        "agarre_tras": 0,
+        "estabilidad": 0,
+        "masa_kg": 0,
+        "confianza": "alta"
+      }
+    }
+  }
+}
