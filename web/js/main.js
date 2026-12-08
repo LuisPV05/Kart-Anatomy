@@ -74,7 +74,7 @@ function construirKart(tipo, cfg) {
 
   // Caster (inclinación de la columna)
   const col = g('Volante');
-  if (col) col.rotation.z = cfg.caster === 'alto' ? 0.55 : cfg.caster === 'bajo' ? 0.2 : 0.38;
+  if (col) col.rotation.z = cfg.caster === 'alto' ? 0.17 : cfg.caster === 'bajo' ? -0.17 : 0;
 
   // Eje trasero (grosor)
   const eje = g('EjeTrasero');
@@ -113,8 +113,6 @@ function construirKart(tipo, cfg) {
   const es4 = tipo.ciclo === '4T';
   const mot = g('Motor');
   if (mot) mot.scale.setScalar(Math.cbrt(tipo.cilindrada_cc / (es4 ? 270 : 125)));
-  const rad = g('Radiador');
-  if (rad) rad.visible = tipo.cambio.includes('marchas');
 
   return k;
 }
