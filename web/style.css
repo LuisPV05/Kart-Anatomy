@@ -21,3 +21,9 @@ label select { margin-top: 3px; }
 .neutro b { opacity: .5; }
 .masa, .aviso { font-size: 12px; opacity: .7; }
 #notas { font-size: 12px; opacity: .7; padding-left: 18px; }
+
+.cotas-capa { position: absolute; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }
+.cota { background: #0b1117cc; color: #dce6ee; border: 1px solid; border-radius: 6px;
+        padding: 2px 6px; font: 11px ui-monospace, Consolas, monospace; white-space: nowrap; }
+.chk { display: flex; align-items: center; gap: 6px; padding: 6px 12px; background: #16212b;
+       border: 1px solid #2a3b49; border-radius: 8px; font-size: 13px; cursor: pointer; }

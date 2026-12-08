@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { Cotas } from './cotas.js';
 
 const datos = await (await fetch('assets/efectos.json')).json();
 
@@ -26,10 +27,12 @@ const sol = new THREE.DirectionalLight(0xffffff, 2.2);
 sol.position.set(2, 4, 3);
 scene.add(sol);
 scene.add(new THREE.GridHelper(6, 24, 0x2a6f8f, 0x16303d));
+const cotas = new Cotas(scene, cont);
 
 function ajustar() {
   const w = cont.clientWidth, h = cont.clientHeight;
   renderer.setSize(w, h);
+  cotas.ajustar(w, h);
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
 }
@@ -127,6 +130,7 @@ function pintarKart() {
   }
   kart = construirKart(datos.tipos.find(t => t.id === sel.tipo), sel.cfg);
   scene.add(kart);
+  cotas.actualizar(kart);
 }
 
 function totales() {
@@ -170,8 +174,11 @@ function refrescar() {
 
 refrescar();
 
+$('chkCotas').onchange = e => cotas.visible(e.target.checked);
+
 (function bucle() {
   requestAnimationFrame(bucle);
   controls.update();
   renderer.render(scene, camera);
+  cotas.render(camera);
 })();
