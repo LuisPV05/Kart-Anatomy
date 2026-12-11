@@ -5,7 +5,7 @@ import pandas as pd
 RAIZ = Path(__file__).resolve().parents[2]
 RAW = RAIZ / "data" / "raw"
 SALIDA = RAIZ / "web" / "assets" / "efectos.json"
-METRICAS = ["vel_max", "acel", "agarre_del", "agarre_tras", "estabilidad", "masa_kg"]
+METRICAS = ["vel_max", "acel", "agarre_del", "agarre_tras", "estabilidad", "frenada", "masa_kg"]
 
 
 def cargar():

@@ -5,6 +5,7 @@
     "agarre_del",
     "agarre_tras",
     "estabilidad",
+    "frenada",
     "masa_kg"
   ],
   "tipos": [
@@ -101,6 +102,18 @@
     }
   ],
   "componentes": {
+    "barra_torsion": {
+      "con": {
+        "vel_max": 0,
+        "acel": 0,
+        "agarre_del": 1,
+        "agarre_tras": -1,
+        "estabilidad": 1,
+        "frenada": 0,
+        "masa_kg": 1,
+        "confianza": "baja"
+      }
+    },
     "caster": {
       "alto": {
         "vel_max": 0,
@@ -108,6 +121,7 @@
         "agarre_del": 2,
         "agarre_tras": 0,
         "estabilidad": -1,
+        "frenada": 0,
         "masa_kg": 0,
         "confianza": "media"
       },
@@ -117,6 +131,7 @@
         "agarre_del": -1,
         "agarre_tras": 0,
         "estabilidad": 1,
+        "frenada": 0,
         "masa_kg": 0,
         "confianza": "media"
       }
@@ -128,6 +143,7 @@
         "agarre_del": 2,
         "agarre_tras": 0,
         "estabilidad": -1,
+        "frenada": 0,
         "masa_kg": 0,
         "confianza": "media"
       },
@@ -137,6 +153,7 @@
         "agarre_del": -1,
         "agarre_tras": 0,
         "estabilidad": 1,
+        "frenada": 0,
         "masa_kg": 0,
         "confianza": "media"
       }
@@ -148,6 +165,7 @@
         "agarre_del": 1,
         "agarre_tras": -1,
         "estabilidad": -1,
+        "frenada": 0,
         "masa_kg": 0,
         "confianza": "media"
       },
@@ -157,7 +175,20 @@
         "agarre_del": -1,
         "agarre_tras": 1,
         "estabilidad": 1,
+        "frenada": 0,
         "masa_kg": 0,
+        "confianza": "media"
+      }
+    },
+    "freno": {
+      "delantero": {
+        "vel_max": 0,
+        "acel": 0,
+        "agarre_del": 0,
+        "agarre_tras": 0,
+        "estabilidad": -1,
+        "frenada": 2,
+        "masa_kg": 2,
         "confianza": "media"
       }
     },
@@ -168,6 +199,7 @@
         "agarre_del": 0,
         "agarre_tras": 0,
         "estabilidad": 1,
+        "frenada": -1,
         "masa_kg": 5,
         "confianza": "alta"
       },
@@ -177,6 +209,7 @@
         "agarre_del": 0,
         "agarre_tras": 0,
         "estabilidad": -1,
+        "frenada": 1,
         "masa_kg": -5,
         "confianza": "alta"
       }
@@ -188,6 +221,7 @@
         "agarre_del": 2,
         "agarre_tras": 2,
         "estabilidad": -1,
+        "frenada": 1,
         "masa_kg": 0,
         "confianza": "alta"
       },
@@ -197,6 +231,7 @@
         "agarre_del": -2,
         "agarre_tras": -2,
         "estabilidad": 1,
+        "frenada": -1,
         "masa_kg": 0,
         "confianza": "alta"
       }
@@ -208,6 +243,7 @@
         "agarre_del": 0,
         "agarre_tras": 0,
         "estabilidad": 0,
+        "frenada": 0,
         "masa_kg": 0,
         "confianza": "alta"
       },
@@ -217,8 +253,53 @@
         "agarre_del": 0,
         "agarre_tras": 0,
         "estabilidad": 0,
+        "frenada": 0,
         "masa_kg": 0,
         "confianza": "alta"
+      }
+    },
+    "presion": {
+      "alta": {
+        "vel_max": 1,
+        "acel": 0,
+        "agarre_del": -1,
+        "agarre_tras": -1,
+        "estabilidad": 0,
+        "frenada": -1,
+        "masa_kg": 0,
+        "confianza": "media"
+      },
+      "baja": {
+        "vel_max": -1,
+        "acel": 0,
+        "agarre_del": 1,
+        "agarre_tras": 1,
+        "estabilidad": 0,
+        "frenada": 1,
+        "masa_kg": 0,
+        "confianza": "media"
+      }
+    },
+    "via_trasera": {
+      "ancha": {
+        "vel_max": 0,
+        "acel": 0,
+        "agarre_del": -1,
+        "agarre_tras": 1,
+        "estabilidad": 1,
+        "frenada": 0,
+        "masa_kg": 0,
+        "confianza": "media"
+      },
+      "estrecha": {
+        "vel_max": 0,
+        "acel": 0,
+        "agarre_del": 1,
+        "agarre_tras": -1,
+        "estabilidad": -1,
+        "frenada": 0,
+        "masa_kg": 0,
+        "confianza": "media"
       }
     }
   }

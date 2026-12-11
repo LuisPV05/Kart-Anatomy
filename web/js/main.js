@@ -6,9 +6,11 @@ import { Cotas } from './cotas.js';
 const datos = await (await fetch('assets/efectos.json')).json();
 
 const NOMBRES = { pinon: 'Piñón', neumatico: 'Neumático', eje_trasero: 'Eje trasero',
-                  caster: 'Caster', convergencia: 'Convergencia', lastre: 'Lastre' };
+                  caster: 'Caster', convergencia: 'Convergencia', lastre: 'Lastre',
+                  via_trasera: 'Vía trasera', barra_torsion: 'Barra de torsión',
+                  freno: 'Freno', presion: 'Presión neumático' };
 const METR = { vel_max: 'Velocidad punta', acel: 'Aceleración', agarre_del: 'Agarre delantero',
-               agarre_tras: 'Agarre trasero', estabilidad: 'Estabilidad' };
+               agarre_tras: 'Agarre trasero', estabilidad: 'Estabilidad', frenada: 'Frenada' };
 
 // ---------- escena ----------
 const cont = document.getElementById('visor');
@@ -59,6 +61,13 @@ for (const c of ['2t', '4t']) {
   catch (e) { console.error(`Falta assets/models/kart_${c}.glb`, e); }
 }
 
+// ---------- piezas extra (no vienen del .blend) ----------
+const BARRA_X = 0.32, BARRA_Y = 0.16;   // posicion de la barra de torsion (m)
+const GEO_BARRA = new THREE.CylinderGeometry(0.011, 0.011, 0.62, 16);
+const GEO_DISCO = new THREE.CylinderGeometry(0.085, 0.085, 0.008, 32);
+const MAT_BARRA = new THREE.MeshStandardMaterial({ color: 0xe67e22, metalness: 0.6, roughness: 0.35 });
+const MAT_DISCO = new THREE.MeshStandardMaterial({ color: 0x9aa3ab, metalness: 0.9, roughness: 0.3 });
+
 function construirKart(tipo, cfg) {
   const base = MODELOS[tipo.modelo || (tipo.ciclo === '4T' ? '4t' : '2t')];
   if (!base) return new THREE.Group();
@@ -67,8 +76,9 @@ function construirKart(tipo, cfg) {
 
   // Tamaño del kart y de las ruedas según el tipo
   const esc = tipo.escala || 1, sr = tipo.escala_rueda || 1;
+  const p = cfg.presion === 'alta' ? 1.025 : cfg.presion === 'baja' ? 0.975 : 1;
   k.scale.setScalar(esc);
-  k.position.y = (sr - 1) * 0.132 * esc;   // ruedas mas grandes: el chasis sube
+  k.position.y = (sr * p - 1) * 0.132 * esc;   // ruedas mas grandes: el chasis sube
 
   // Convergencia (ruedas delanteras, giro en Y)
   const toe = cfg.convergencia === 'cerrada' ? 0.12 : cfg.convergencia === 'abierta' ? -0.12 : 0;
@@ -82,17 +92,22 @@ function construirKart(tipo, cfg) {
   if (col) col.rotation.z = cfg.caster === 'alto' ? 0.17 : cfg.caster === 'bajo' ? -0.17 : 0;
 
   // Eje trasero (grosor)
+  const dv = cfg.via_trasera === 'ancha' ? 0.025 : cfg.via_trasera === 'estrecha' ? -0.025 : 0;
+  for (const [s, sg] of [['L', 1], ['R', -1]]) {
+    const r = g('RuedaTras_' + s);
+    if (r) r.position.z += sg * dv;
+  }
   const eje = g('EjeTrasero');
   if (eje) {
     const q = cfg.eje_trasero === 'rigido' ? 1.26 : cfg.eje_trasero === 'flexible' ? 0.74 : 1;
-    eje.scale.set(q, q, 1);
+    eje.scale.set(q, q, 1 + 2 * dv / 0.98);
   }
 
   // Neumáticos (ancho + color de goma)
   const blando = cfg.neumatico === 'blando', duro = cfg.neumatico === 'duro';
   const f = blando ? 1.15 : duro ? 0.9 : 1;
   for (const s of ['L', 'R']) {
-    for (const n of ['RuedaTras_', 'RuedaDel_']) { const r = g(n + s); if (r) r.scale.set(sr, sr, sr * f); }
+    for (const n of ['RuedaTras_', 'RuedaDel_']) { const r = g(n + s); if (r) r.scale.set(sr * p, sr * p, sr * f); }
   }
   const colorGoma = blando ? 0x0a0a0a : duro ? 0x2e3236 : 0x15171a;
   k.traverse(o => {
@@ -113,6 +128,26 @@ function construirKart(tipo, cfg) {
   // Lastre
   const las = g('Lastre');
   if (las) las.visible = cfg.lastre === 'mas';
+
+  // Barra de torsión
+  if (cfg.barra_torsion === 'con') {
+    const b = new THREE.Mesh(GEO_BARRA, MAT_BARRA);
+    b.rotation.x = Math.PI / 2;
+    b.position.set(BARRA_X, BARRA_Y, 0);
+    k.add(b);
+  }
+
+  // Frenos delanteros: disco en la cara interior de cada rueda
+  if (cfg.freno === 'delantero') {
+    for (const [s, sg] of [['L', 1], ['R', -1]]) {
+      const r = g('RuedaDel_' + s);
+      if (!r) continue;
+      const d = new THREE.Mesh(GEO_DISCO, MAT_DISCO);
+      d.rotation.x = Math.PI / 2;
+      d.position.z = -sg * 0.078;
+      r.add(d);
+    }
+  }
 
   // Motor (escala con la cilindrada) y radiador
   const es4 = tipo.ciclo === '4T';
