@@ -1,0 +1,13 @@
+tipo,longitud_m,radio_m,angulo_deg
+recta,140,,
+curva,,25,180
+recta,90,,
+curva,,35,90
+recta,50,,
+curva,,20,90
+recta,70,,
+curva,,45,60
+recta,60,,
+curva,,30,90
+recta,100,,
+curva,,60,60
