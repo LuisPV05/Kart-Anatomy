@@ -3,6 +3,7 @@ Lee fisica.py (constantes), fisica_tipos.csv y todos los data/raw/circuito_*.csv
 Uso: python src/model/exportar_fisica.py
 """
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -19,17 +20,23 @@ def circuitos():
     res = []
     for f in sorted(fi.RAW.glob("circuito_*.csv")):
         df = pd.read_csv(f)
-        seg = []
-        for r in df.itertuples():
-            if r.tipo == "recta":
-                seg.append({"tipo": "recta", "longitud_m": float(r.longitud_m)})
-            else:
-                seg.append({"tipo": "curva", "radio_m": float(r.radio_m),
-                            "angulo_deg": float(r.angulo_deg)})
-        res.append({"id": f.stem,
-                    "nombre": f.stem.replace("circuito_", "").replace("_", " ").capitalize(),
-                    "longitud_m": int(len(fi.discretizar(df))),
-                    "segmentos": seg})
+        item = {"id": f.stem,
+                "nombre": f.stem.replace("circuito_", "").replace("_", " ").capitalize(),
+                "longitud_m": int(len(fi.discretizar(df)))}
+        if "x_m" in df.columns:        # trazado real por puntos (1 m): radios + mapa
+            R = fi.discretizar(df)
+            item["radios"] = [None if not math.isfinite(r) else float(r) for r in R]
+            item["xy"] = [[float(x), float(y)] for x, y in zip(df.x_m, df.y_m)]
+        else:                          # circuito esquematico por tramos
+            seg = []
+            for r in df.itertuples():
+                if r.tipo == "recta":
+                    seg.append({"tipo": "recta", "longitud_m": float(r.longitud_m)})
+                else:
+                    seg.append({"tipo": "curva", "radio_m": float(r.radio_m),
+                                "angulo_deg": float(r.angulo_deg)})
+            item["segmentos"] = seg
+        res.append(item)
     return res
 
 

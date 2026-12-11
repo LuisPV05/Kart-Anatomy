@@ -10,7 +10,7 @@ fisicos, y simula una vuelta punto a punto (1 m de paso):
 SUPUESTOS (todos editables, ver COEF y las constantes de abajo):
   - un punto de efecto vale lo que dice COEF; hay que calibrarlo con datos reales
   - el equilibrio delante/detras penaliza: un kart descompensado no usa todo el agarre
-  - el efecto 'estabilidad' NO entra en el calculo de tiempo
+  - la 'estabilidad' sube o baja el agarre aprovechable (frenada y curva); a calibrar
 """
 import math
 import sys
@@ -35,7 +35,8 @@ K_EQUILIBRIO = 0.10 # penalizacion por diferencia de agarre delante/detras
 
 # cuanto vale 1 punto de efecto (fraccion). A CALIBRAR con datos reales.
 COEF = {"vel_max": 0.04, "acel": 0.04, "agarre_del": 0.03,
-        "agarre_tras": 0.03, "frenada": 0.06}
+        "agarre_tras": 0.03, "frenada": 0.06, "estabilidad": 0.02}
+R_CURVA = 100.0     # por debajo de este radio (m) un punto cuenta como "curva"
 
 # incertidumbre relativa de cada efecto segun su confianza (para Monte Carlo)
 SIGMA = {"alta": 0.15, "media": 0.35, "baja": 0.60}
@@ -79,11 +80,16 @@ def parametros(tipo_id, config, tipos, efectos, fis, rng=None):
         "mu_r": f.mu_base * (1 + COEF["agarre_tras"] * ef["agarre_tras"]),
         "kfreno": K_FRENO + COEF["frenada"] * ef["frenada"],
         "cda": f.cda_m2,
+        "est": 1 + COEF["estabilidad"] * ef["estabilidad"],
     }
 
 
 def discretizar(circ, ds=1.0):
-    """Radio en cada punto de la vuelta (inf en recta)."""
+    """Radio en cada punto de la vuelta (inf en recta).
+    Acepta dos formatos: por tramos (tipo,longitud_m,radio_m,angulo_deg)
+    o por puntos, uno por metro (x_m,y_m,radio_m,sentido)."""
+    if "x_m" in circ.columns:
+        return np.where(circ["radio_m"].notna(), circ["radio_m"], math.inf).astype(float)
     R = []
     for r in circ.itertuples():
         if r.tipo == "recta":
@@ -104,7 +110,7 @@ def _circulo(v, R, mu):
 
 def simular(p, R, ds=1.0):
     m = p["m"]
-    mu = 0.5 * (p["mu_f"] + p["mu_r"]) - K_EQUILIBRIO * abs(p["mu_f"] - p["mu_r"])
+    mu = (0.5 * (p["mu_f"] + p["mu_r"]) - K_EQUILIBRIO * abs(p["mu_f"] - p["mu_r"])) * p["est"]
     n = len(R)
     f_roll = CRR * m * G
     drag = lambda v: 0.5 * RHO * p["cda"] * v * v
@@ -131,9 +137,17 @@ def simular(p, R, ds=1.0):
             v[j] = min(vlim[j], math.sqrt(max(vi * vi + 2 * a * ds, 0.0)))
 
     vn = np.roll(v, -1)
-    t = float(np.sum(2 * ds / (v + vn)))
-    return {"tiempo_s": t, "v": v, "vmax_kmh": float(v.max() * 3.6),
+    dt = 2 * ds / (v + vn)
+    t = float(np.sum(dt))
+    return {"tiempo_s": t, "v": v, "dt": dt, "vmax_kmh": float(v.max() * 3.6),
             "vmedia_kmh": float(len(v) * ds / t * 3.6), "mu_eff": mu}
+
+
+def sectores(base, act, R):
+    """Donde se gana o se pierde tiempo: (segundos en rectas, segundos en curvas, dt por metro)."""
+    dd = act["dt"] - base["dt"]
+    curva = R < R_CURVA
+    return float(dd[~curva].sum()), float(dd[curva].sum()), dd
 
 
 def vuelta(tipo_id, config, datos=None, rng=None):

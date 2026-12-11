@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { Cotas } from './cotas.js';
-import { simular, parametros, discretizar } from './fisica.js';
+import { simular, parametros, radiosDe, sectores } from './fisica.js';
 
 const datos = await (await fetch('assets/efectos.json')).json();
 const fis = await (await fetch('assets/fisica.json')).json();
@@ -205,16 +205,48 @@ function totalesDe(cfg) {
   return t;
 }
 
+// Mapa del circuito: verde = tu setup gana tiempo ahi, rojo = lo pierde
+function mapaSVG(circ, dd) {
+  if (!circ.xy) return '<p class="aviso">Circuito esquemático: sin mapa.</p>';
+  const xy = circ.xy, n = xy.length, W = 300, H = 200, M = 12;
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  for (const [x, y] of xy) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  const k = Math.min((W - 2 * M) / (x1 - x0), (H - 2 * M) / (y1 - y0));
+  const ox = (W - k * (x1 - x0)) / 2, oy = (H - k * (y1 - y0)) / 2;
+  const P = ([x, y]) => [(ox + (x - x0) * k).toFixed(1), (H - oy - (y - y0) * k).toFixed(1)];
+  const paso = 8, tramos = [];
+  let dmax = 0;
+  for (let i = 0; i < n; i += paso) {
+    let sum = 0;
+    for (let j = 0; j < paso; j++) sum += dd[(i + j) % n];
+    tramos.push([i, sum]);
+    dmax = Math.max(dmax, Math.abs(sum));
+  }
+  let svg = `<svg class="mapa" viewBox="0 0 ${W} ${H}">` +
+    `<polyline points="${[...xy, xy[0]].map(q => P(q).join(',')).join(' ')}" fill="none" stroke="#22313d" stroke-width="7" stroke-linejoin="round"/>`;
+  for (const [i, sum] of tramos) {
+    if (dmax < 1e-4 || Math.abs(sum) < dmax * 0.05) continue;
+    const pts = [];
+    for (let j = 0; j <= paso; j++) pts.push(P(xy[(i + j) % n]).join(','));
+    svg += `<polyline points="${pts.join(' ')}" fill="none" stroke="${sum < 0 ? '#2ecc71' : '#e74c3c'}" ` +
+           `stroke-opacity="${(0.3 + 0.7 * Math.min(1, Math.abs(sum) / dmax)).toFixed(2)}" stroke-width="5" stroke-linecap="round"/>`;
+  }
+  const [sx, sy] = P(xy[0]);
+  return svg + `<circle cx="${sx}" cy="${sy}" r="4" fill="#fff"/></svg>` +
+         `<p class="aviso">Verde: gana tiempo · Rojo: pierde · Punto: salida</p>`;
+}
+
 function pintarTiempo() {
   const tipo = datos.tipos.find(t => t.id === sel.tipo);
   if (!fis.tipos[tipo.id]) { $('tiempo').textContent = 'Sin datos físicos para este tipo.'; return; }
   const circ = fis.circuitos.find(c => c.id === sel.circuito);
-  const R = (RCACHE[circ.id] ??= discretizar(circ.segmentos));
+  const R = (RCACHE[circ.id] ??= radiosDe(circ));
   const base = simular(parametros(fis, tipo, totalesDe({})), R);
   const act = simular(parametros(fis, tipo, totalesDe(sel.cfg)), R);
+  const sec = sectores(base, act, R);
   const d = act.tiempo_s - base.tiempo_s;
-  const clase = d < -0.005 ? 'bueno' : d > 0.005 ? 'malo' : 'neutro';
-  const txt = d < -0.005 ? `▲ ${d.toFixed(2)} s` : d > 0.005 ? `▼ +${d.toFixed(2)} s` : '— 0.00 s';
+  const clase = x => (x < -0.005 ? 'bueno' : x > 0.005 ? 'malo' : 'neutro');
+  const flecha = x => (x < -0.005 ? `▲ ${x.toFixed(2)} s` : x > 0.005 ? `▼ +${x.toFixed(2)} s` : '— 0.00 s');
 
   // perfil de velocidad: gris = base, naranja = tu setup
   const W = 300, H = 64, n = R.length;
@@ -224,12 +256,16 @@ function pintarTiempo() {
 
   $('tiempo').innerHTML =
     `<div class="fila"><span>Vuelta base</span><b>${base.tiempo_s.toFixed(2)} s</b></div>` +
-    `<div class="fila ${clase}"><span>Con tu setup</span><b>${act.tiempo_s.toFixed(2)} s &nbsp; ${txt}</b></div>` +
+    `<div class="fila ${clase(d)}"><span>Con tu setup</span><b>${act.tiempo_s.toFixed(2)} s &nbsp; ${flecha(d)}</b></div>` +
+    `<div class="fila ${clase(sec.rectas)}"><span>· En rectas</span><b>${flecha(sec.rectas)}</b></div>` +
+    `<div class="fila ${clase(sec.curvas)}"><span>· En curvas</span><b>${flecha(sec.curvas)}</b></div>` +
     `<p class="masa">Vel. máx ${act.vmax_kmh.toFixed(0)} km/h · media ${act.vmedia_kmh.toFixed(0)} km/h</p>` +
+    mapaSVG(circ, sec.dd) +
     `<svg class="perfil" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">` +
     `<polyline points="${linea(base.v)}" fill="none" stroke="#6b7a88" stroke-width="1.2"/>` +
     `<polyline points="${linea(act.v)}" fill="none" stroke="#e67e22" stroke-width="1.4"/></svg>` +
-    `<p class="aviso">Estimación con circuito y parámetros de ejemplo. Sin calibrar.</p>`;
+    `<p class="aviso">${circ.xy ? 'Trazado real (OpenStreetMap), radios estimados.' : 'Circuito esquemático de ejemplo.'} ` +
+    `Parámetros sin calibrar: sirve para comparar cambios, no para predecir el cronómetro.</p>`;
 }
 
 $('circuito').innerHTML = fis.circuitos.map(c => `<option value="${c.id}">${c.nombre} · ${c.longitud_m} m</option>`).join('');

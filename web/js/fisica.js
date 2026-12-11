@@ -22,6 +22,12 @@ export function discretizar(segmentos, ds = 1) {
   return Float64Array.from(R);
 }
 
+// Radios de un circuito: por puntos (radios, null = recta) o por tramos (segmentos)
+export function radiosDe(circ) {
+  if (circ.radios) return Float64Array.from(circ.radios, r => (r === null ? Infinity : r));
+  return discretizar(circ.segmentos);
+}
+
 // tot = suma de efectos de la config (vel_max, acel, agarre_del, ..., masa_kg)
 export function parametros(fis, tipo, tot) {
   const c = fis.constantes, k = fis.coef, f = fis.tipos[tipo.id];
@@ -35,12 +41,13 @@ export function parametros(fis, tipo, tot) {
     mu_r: f.mu_base * (1 + k.agarre_tras * tot.agarre_tras),
     kfreno: c.K_FRENO + k.frenada * tot.frenada,
     cda: f.cda_m2,
+    est: 1 + k.estabilidad * tot.estabilidad,
   };
 }
 
 export function simular(p, R, ds = 1) {
   const c = p.c, m = p.m, G = c.G, n = R.length;
-  const mu = 0.5 * (p.mu_f + p.mu_r) - c.K_EQUILIBRIO * Math.abs(p.mu_f - p.mu_r);
+  const mu = (0.5 * (p.mu_f + p.mu_r) - c.K_EQUILIBRIO * Math.abs(p.mu_f - p.mu_r)) * p.est;
   const fRoll = c.CRR * m * G;
   const drag = v => 0.5 * c.RHO * p.cda * v * v;
   const circulo = (v, r) => {
@@ -73,6 +80,18 @@ export function simular(p, R, ds = 1) {
   }
 
   let t = 0, vm = 0;
-  for (let i = 0; i < n; i++) { t += 2 * ds / (v[i] + v[(i + 1) % n]); vm = Math.max(vm, v[i]); }
-  return { tiempo_s: t, v, vmax_kmh: vm * 3.6, vmedia_kmh: n * ds / t * 3.6, mu_eff: mu };
+  const dt = new Float64Array(n);
+  for (let i = 0; i < n; i++) { dt[i] = 2 * ds / (v[i] + v[(i + 1) % n]); t += dt[i]; vm = Math.max(vm, v[i]); }
+  return { tiempo_s: t, v, dt, vmax_kmh: vm * 3.6, vmedia_kmh: n * ds / t * 3.6, mu_eff: mu };
+}
+
+// Donde se gana o se pierde tiempo: segundos en rectas, en curvas, y dt por metro
+export function sectores(base, act, R, R_CURVA = 100) {
+  let rectas = 0, curvas = 0;
+  const dd = new Float64Array(R.length);
+  for (let i = 0; i < R.length; i++) {
+    dd[i] = act.dt[i] - base.dt[i];
+    if (R[i] < R_CURVA) curvas += dd[i]; else rectas += dd[i];
+  }
+  return { rectas, curvas, dd };
 }
