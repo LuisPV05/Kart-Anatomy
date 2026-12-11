@@ -2,8 +2,10 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { Cotas } from './cotas.js';
+import { simular, parametros, discretizar } from './fisica.js';
 
 const datos = await (await fetch('assets/efectos.json')).json();
+const fis = await (await fetch('assets/fisica.json')).json();
 
 const NOMBRES = { pinon: 'Piñón', neumatico: 'Neumático', eje_trasero: 'Eje trasero',
                   caster: 'Caster', convergencia: 'Convergencia', lastre: 'Lastre',
@@ -158,7 +160,7 @@ function construirKart(tipo, cfg) {
 }
 
 // ---------- estado ----------
-const sel = { tipo: datos.tipos[0].id, cfg: {} };
+const sel = { tipo: datos.tipos[0].id, cfg: {}, circuito: fis.circuitos[0].id };
 let kart = null;
 
 function pintarKart() {
@@ -192,8 +194,50 @@ $('componentes').innerHTML = Object.entries(datos.componentes).map(([c, ops]) =>
 ).join('');
 document.querySelectorAll('[data-c]').forEach(s => s.onchange = () => { sel.cfg[s.dataset.c] = s.value; refrescar(); });
 
+// ---------- tiempo por vuelta (modelo de fisica.js, igual que fisica.py) ----------
+const RCACHE = {};
+function totalesDe(cfg) {
+  const t = Object.fromEntries(datos.metricas.map(m => [m, 0]));
+  for (const [c, o] of Object.entries(cfg)) {
+    if (!o) continue;
+    for (const m of datos.metricas) t[m] += datos.componentes[c][o][m];
+  }
+  return t;
+}
+
+function pintarTiempo() {
+  const tipo = datos.tipos.find(t => t.id === sel.tipo);
+  if (!fis.tipos[tipo.id]) { $('tiempo').textContent = 'Sin datos físicos para este tipo.'; return; }
+  const circ = fis.circuitos.find(c => c.id === sel.circuito);
+  const R = (RCACHE[circ.id] ??= discretizar(circ.segmentos));
+  const base = simular(parametros(fis, tipo, totalesDe({})), R);
+  const act = simular(parametros(fis, tipo, totalesDe(sel.cfg)), R);
+  const d = act.tiempo_s - base.tiempo_s;
+  const clase = d < -0.005 ? 'bueno' : d > 0.005 ? 'malo' : 'neutro';
+  const txt = d < -0.005 ? `▲ ${d.toFixed(2)} s` : d > 0.005 ? `▼ +${d.toFixed(2)} s` : '— 0.00 s';
+
+  // perfil de velocidad: gris = base, naranja = tu setup
+  const W = 300, H = 64, n = R.length;
+  const vtop = Math.max(...base.v, ...act.v);
+  const linea = v => Array.from(v, (x, i) =>
+    `${(i / n * W).toFixed(1)},${(H - 4 - x / vtop * (H - 8)).toFixed(1)}`).join(' ');
+
+  $('tiempo').innerHTML =
+    `<div class="fila"><span>Vuelta base</span><b>${base.tiempo_s.toFixed(2)} s</b></div>` +
+    `<div class="fila ${clase}"><span>Con tu setup</span><b>${act.tiempo_s.toFixed(2)} s &nbsp; ${txt}</b></div>` +
+    `<p class="masa">Vel. máx ${act.vmax_kmh.toFixed(0)} km/h · media ${act.vmedia_kmh.toFixed(0)} km/h</p>` +
+    `<svg class="perfil" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">` +
+    `<polyline points="${linea(base.v)}" fill="none" stroke="#6b7a88" stroke-width="1.2"/>` +
+    `<polyline points="${linea(act.v)}" fill="none" stroke="#e67e22" stroke-width="1.4"/></svg>` +
+    `<p class="aviso">Estimación con circuito y parámetros de ejemplo. Sin calibrar.</p>`;
+}
+
+$('circuito').innerHTML = fis.circuitos.map(c => `<option value="${c.id}">${c.nombre} · ${c.longitud_m} m</option>`).join('');
+$('circuito').onchange = ev => { sel.circuito = ev.target.value; pintarTiempo(); };
+
 function refrescar() {
   pintarKart();
+  pintarTiempo();
   const t = datos.tipos.find(x => x.id === sel.tipo);
   $('info').textContent = `${t.ciclo} · ${t.cilindrada_cc} cc · ${t.potencia_cv} cv · ${t.rpm_max} rpm · ${t.cambio} · ${t.uso}`;
 

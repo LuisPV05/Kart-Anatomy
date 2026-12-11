@@ -1,0 +1,257 @@
+{
+ "constantes": {
+  "G": 9.81,
+  "RHO": 1.2,
+  "CRR": 0.02,
+  "ETA": 0.85,
+  "REPARTO_TRAS": 0.58,
+  "K_FRENO": 0.75,
+  "K_EQUILIBRIO": 0.1
+ },
+ "coef": {
+  "vel_max": 0.04,
+  "acel": 0.04,
+  "agarre_del": 0.03,
+  "agarre_tras": 0.03,
+  "frenada": 0.06
+ },
+ "tipos": {
+  "rental_4t": {
+   "masa_kart_kg": 90,
+   "piloto_kg": 75,
+   "vmax_kmh": 60,
+   "fuerza_max_N": 650,
+   "mu_base": 1.05,
+   "cda_m2": 0.65
+  },
+  "kc_4t": {
+   "masa_kart_kg": 90,
+   "piloto_kg": 75,
+   "vmax_kmh": 70,
+   "fuerza_max_N": 850,
+   "mu_base": 1.05,
+   "cda_m2": 0.65
+  },
+  "mini_2t": {
+   "masa_kart_kg": 50,
+   "piloto_kg": 40,
+   "vmax_kmh": 70,
+   "fuerza_max_N": 330,
+   "mu_base": 1.1,
+   "cda_m2": 0.5
+  },
+  "x30_2t": {
+   "masa_kart_kg": 80,
+   "piloto_kg": 75,
+   "vmax_kmh": 105,
+   "fuerza_max_N": 1000,
+   "mu_base": 1.35,
+   "cda_m2": 0.6
+  },
+  "kz_2t": {
+   "masa_kart_kg": 85,
+   "piloto_kg": 75,
+   "vmax_kmh": 135,
+   "fuerza_max_N": 1300,
+   "mu_base": 1.4,
+   "cda_m2": 0.6
+  },
+  "super_250": {
+   "masa_kart_kg": 130,
+   "piloto_kg": 75,
+   "vmax_kmh": 210,
+   "fuerza_max_N": 2300,
+   "mu_base": 1.5,
+   "cda_m2": 0.6
+  },
+  "cross_4t": {
+   "masa_kart_kg": 100,
+   "piloto_kg": 75,
+   "vmax_kmh": 75,
+   "fuerza_max_N": 850,
+   "mu_base": 0.9,
+   "cda_m2": 0.9
+  }
+ },
+ "circuitos": [
+  {
+   "id": "circuito_ejemplo",
+   "nombre": "Ejemplo",
+   "longitud_m": 832,
+   "segmentos": [
+    {
+     "tipo": "recta",
+     "longitud_m": 140.0
+    },
+    {
+     "tipo": "curva",
+     "radio_m": 25.0,
+     "angulo_deg": 180.0
+    },
+    {
+     "tipo": "recta",
+     "longitud_m": 90.0
+    },
+    {
+     "tipo": "curva",
+     "radio_m": 35.0,
+     "angulo_deg": 90.0
+    },
+    {
+     "tipo": "recta",
+     "longitud_m": 50.0
+    },
+    {
+     "tipo": "curva",
+     "radio_m": 20.0,
+     "angulo_deg": 90.0
+    },
+    {
+     "tipo": "recta",
+     "longitud_m": 70.0
+    },
+    {
+     "tipo": "curva",
+     "radio_m": 45.0,
+     "angulo_deg": 60.0
+    },
+    {
+     "tipo": "recta",
+     "longitud_m": 60.0
+    },
+    {
+     "tipo": "curva",
+     "radio_m": 30.0,
+     "angulo_deg": 90.0
+    },
+    {
+     "tipo": "recta",
+     "longitud_m": 100.0
+    },
+    {
+     "tipo": "curva",
+     "radio_m": 60.0,
+     "angulo_deg": 60.0
+    }
+   ]
+  },
+  {
+   "id": "circuito_rapido",
+   "nombre": "Rapido",
+   "longitud_m": 1244,
+   "segmentos": [
+    {
+     "tipo": "recta",
+     "longitud_m": 200.0
+    },
+    {
+     "tipo": "curva",
+     "radio_m": 70.0,
+     "angulo_deg": 90.0
+    },
+    {
+     "tipo": "recta",
+     "longitud_m": 160.0
+    },
+    {
+     "tipo": "curva",
+     "radio_m": 50.0,
+     "angulo_deg": 120.0
+    },
+    {
+     "tipo": "recta",
+     "longitud_m": 120.0
+    },
+    {
+     "tipo": "curva",
+     "radio_m": 90.0,
+     "angulo_deg": 60.0
+    },
+    {
+     "tipo": "recta",
+     "longitud_m": 220.0
+    },
+    {
+     "tipo": "curva",
+     "radio_m": 22.0,
+     "angulo_deg": 180.0
+    },
+    {
+     "tipo": "recta",
+     "longitud_m": 80.0
+    },
+    {
+     "tipo": "curva",
+     "radio_m": 55.0,
+     "angulo_deg": 90.0
+    }
+   ]
+  },
+  {
+   "id": "circuito_tecnico",
+   "nombre": "Tecnico",
+   "longitud_m": 494,
+   "segmentos": [
+    {
+     "tipo": "recta",
+     "longitud_m": 60.0
+    },
+    {
+     "tipo": "curva",
+     "radio_m": 15.0,
+     "angulo_deg": 180.0
+    },
+    {
+     "tipo": "recta",
+     "longitud_m": 30.0
+    },
+    {
+     "tipo": "curva",
+     "radio_m": 12.0,
+     "angulo_deg": 90.0
+    },
+    {
+     "tipo": "curva",
+     "radio_m": 18.0,
+     "angulo_deg": 90.0
+    },
+    {
+     "tipo": "recta",
+     "longitud_m": 40.0
+    },
+    {
+     "tipo": "curva",
+     "radio_m": 14.0,
+     "angulo_deg": 180.0
+    },
+    {
+     "tipo": "recta",
+     "longitud_m": 25.0
+    },
+    {
+     "tipo": "curva",
+     "radio_m": 20.0,
+     "angulo_deg": 120.0
+    },
+    {
+     "tipo": "recta",
+     "longitud_m": 50.0
+    },
+    {
+     "tipo": "curva",
+     "radio_m": 16.0,
+     "angulo_deg": 90.0
+    },
+    {
+     "tipo": "recta",
+     "longitud_m": 45.0
+    },
+    {
+     "tipo": "curva",
+     "radio_m": 25.0,
+     "angulo_deg": 90.0
+    }
+   ]
+  }
+ ]
+}
