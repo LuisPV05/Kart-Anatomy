@@ -124,7 +124,6 @@ docs/            gráficas y capturas
 - Mapa: © colaboradores de OpenStreetMap, licencia ODbL (https://www.openstreetmap.org/copyright).
 - Datos de Campillos (longitud, recta principal, curvas, pendiente): fichas públicas de TodoCircuito y WikiKarting.
 - Visor 3D: [Three.js](https://threejs.org) (MIT).
-- Modelo 3D base: **[COMPLETAR: autor y licencia de kart_1.blend]**.
 
 ## Licencia
 
