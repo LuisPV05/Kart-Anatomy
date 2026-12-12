@@ -16,6 +16,11 @@
   "frenada": 0.06,
   "estabilidad": 0.02
  },
+ "sigma": {
+  "alta": 0.15,
+  "media": 0.35,
+  "baja": 0.6
+ },
  "tipos": {
   "rental_4t": {
    "masa_kart_kg": 90,

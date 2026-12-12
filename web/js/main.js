@@ -4,6 +4,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { Cotas } from './cotas.js';
 import { Piezas, PIEZAS } from './explosion.js';
 import { simular, parametros, radiosDe, sectores } from './fisica.js';
+import { montecarlo } from './incertidumbre.js';
 
 const datos = await (await fetch('assets/efectos.json')).json();
 const fis = await (await fetch('assets/fisica.json')).json();
@@ -242,6 +243,62 @@ function mapaSVG(circ, dd) {
          `<p class="aviso">Verde: gana tiempo · Rojo: pierde · Punto: salida</p>`;
 }
 
+// ---------- incertidumbre del efecto (Monte Carlo, ver incertidumbre.js) ----------
+let tIncert = null;
+
+function htmlIncertidumbre(r) {
+  const f = x => (x > 0 ? '+' : '') + x.toFixed(2);
+  const pm = r.pMejora;
+  const sinEfecto = Math.max(...r.deltas.map(Math.abs)) < 0.005;
+  const [clase, texto] = sinEfecto ? ['neutro', 'Sin efecto en el tiempo']
+    : pm >= 0.9 ? ['bueno', 'Mejora casi seguro']
+    : pm >= 0.6 ? ['bueno', 'Probablemente mejora']
+    : pm > 0.4 ? ['neutro', 'Sin diferencia clara']
+    : pm > 0.1 ? ['malo', 'Probablemente empeora']
+    : ['malo', 'Empeora casi seguro'];
+
+  let histo = '';
+  if (!sinEfecto) {
+    const W = 300, H = 46, NB = 16;
+    const lo = Math.min(...r.deltas), hi = Math.max(...r.deltas), ancho = (hi - lo) || 1;
+    const cuenta = new Array(NB).fill(0);
+    for (const d of r.deltas) cuenta[Math.min(NB - 1, Math.floor((d - lo) / ancho * NB))]++;
+    const mx = Math.max(...cuenta), bw = W / NB;
+    const barras = cuenta.map((c, i) => {
+      const h = c / mx * (H - 4), centro = lo + (i + 0.5) * ancho / NB;
+      return `<rect x="${(i * bw + 1).toFixed(1)}" y="${(H - h).toFixed(1)}" width="${(bw - 2).toFixed(1)}" ` +
+             `height="${h.toFixed(1)}" fill="${centro < 0 ? '#2ecc71' : '#e74c3c'}" opacity=".75"/>`;
+    }).join('');
+    const x0 = (0 - lo) / ancho * W;
+    const cero = x0 >= 0 && x0 <= W
+      ? `<line x1="${x0.toFixed(1)}" y1="0" x2="${x0.toFixed(1)}" y2="${H}" stroke="#fff" stroke-dasharray="3 3"/>` : '';
+    histo = `<svg class="histo" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${barras}${cero}</svg>` +
+            `<p class="aviso">Verde: simulaciones en las que mejora · Rojo: en las que empeora</p>`;
+  }
+  return `<h4 class="sub">Incertidumbre del efecto · ${r.n} simulaciones</h4>` +
+    `<div class="fila"><span>Cambio central</span><b>${f(r.delta)} s</b></div>` +
+    `<div class="fila"><span>Rango 90 %</span><b>[${f(r.p05)}, ${f(r.p95)}] s</b></div>` +
+    `<div class="fila ${clase}"><span>Probabilidad de mejorar</span><b>${Math.round(pm * 100)} %</b></div>` +
+    `<p class="veredicto ${clase}">${texto}</p>` + histo +
+    `<p class="aviso">Cada efecto se perturba según su confianza (alta ±15 %, media ±35 %, baja ±60 %).</p>`;
+}
+
+function programarIncertidumbre(tipo, R) {
+  clearTimeout(tIncert);
+  const el = $('incert');
+  if (!el) return;
+  if (!Object.values(sel.cfg).some(Boolean)) {
+    el.innerHTML = '<p class="aviso">Cambia alguna pieza para ver la incertidumbre de su efecto.</p>';
+    return;
+  }
+  el.innerHTML = '<p class="aviso">Calculando incertidumbre…</p>';
+  const cfg = { ...sel.cfg };
+  tIncert = setTimeout(() => {
+    const destino = $('incert');
+    if (destino) destino.innerHTML = htmlIncertidumbre(montecarlo({ datos, fis, tipo, cfg, R, n: 200 }));
+  }, 120);
+}
+
 function pintarTiempo() {
   const tipo = datos.tipos.find(t => t.id === sel.tipo);
   if (!fis.tipos[tipo.id]) { $('tiempo').textContent = 'Sin datos físicos para este tipo.'; return; }
@@ -266,12 +323,14 @@ function pintarTiempo() {
     `<div class="fila ${clase(sec.rectas)}"><span>· En rectas</span><b>${flecha(sec.rectas)}</b></div>` +
     `<div class="fila ${clase(sec.curvas)}"><span>· En curvas</span><b>${flecha(sec.curvas)}</b></div>` +
     `<p class="masa">Vel. máx ${act.vmax_kmh.toFixed(0)} km/h · media ${act.vmedia_kmh.toFixed(0)} km/h</p>` +
+    `<div id="incert"></div>` +
     mapaSVG(circ, sec.dd) +
     `<svg class="perfil" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">` +
     `<polyline points="${linea(base.v)}" fill="none" stroke="#6b7a88" stroke-width="1.2"/>` +
     `<polyline points="${linea(act.v)}" fill="none" stroke="#e67e22" stroke-width="1.4"/></svg>` +
     `<p class="aviso">${circ.xy ? 'Trazado real (OpenStreetMap), radios estimados.' : 'Circuito esquemático de ejemplo.'} ` +
     `Parámetros sin calibrar: sirve para comparar cambios, no para predecir el cronómetro.</p>`;
+  programarIncertidumbre(tipo, R);
 }
 
 $('circuito').innerHTML = fis.circuitos.map(c => `<option value="${c.id}">${c.nombre} · ${c.longitud_m} m</option>`).join('');

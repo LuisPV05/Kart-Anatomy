@@ -47,6 +47,7 @@ def exportar():
     salida = {
         "constantes": {k: getattr(fi, k) for k in CONSTANTES},
         "coef": fi.COEF,
+        "sigma": fi.SIGMA,
         "tipos": tipos,
         "circuitos": circuitos(),
     }
