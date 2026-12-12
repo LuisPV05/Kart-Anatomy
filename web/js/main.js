@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { Cotas } from './cotas.js';
+import { Piezas, PIEZAS } from './explosion.js';
 import { simular, parametros, radiosDe, sectores } from './fisica.js';
 
 const datos = await (await fetch('assets/efectos.json')).json();
@@ -32,6 +33,7 @@ sol.position.set(2, 4, 3);
 scene.add(sol);
 scene.add(new THREE.GridHelper(6, 24, 0x2a6f8f, 0x16303d));
 const cotas = new Cotas(scene, cont);
+const piezas = new Piezas(PIEZAS);
 
 function ajustar() {
   const w = cont.clientWidth, h = cont.clientHeight;
@@ -136,6 +138,7 @@ function construirKart(tipo, cfg) {
     const b = new THREE.Mesh(GEO_BARRA, MAT_BARRA);
     b.rotation.x = Math.PI / 2;
     b.position.set(BARRA_X, BARRA_Y, 0);
+    b.name = 'BarraTorsion';
     k.add(b);
   }
 
@@ -147,6 +150,7 @@ function construirKart(tipo, cfg) {
       const d = new THREE.Mesh(GEO_DISCO, MAT_DISCO);
       d.rotation.x = Math.PI / 2;
       d.position.z = -sg * 0.078;
+      d.name = 'DiscoFreno_' + s;
       r.add(d);
     }
   }
@@ -171,6 +175,8 @@ function pintarKart() {
   kart = construirKart(datos.tipos.find(t => t.id === sel.tipo), sel.cfg);
   scene.add(kart);
   cotas.actualizar(kart);
+  piezas.preparar(kart, datos.tipos.find(t => t.id === sel.tipo).escala || 1);
+  cotas.visible($('chkCotas').checked && piezas.t < 0.02);
 }
 
 function totales() {
@@ -292,7 +298,90 @@ function refrescar() {
 
 refrescar();
 
-$('chkCotas').onchange = e => cotas.visible(e.target.checked);
+// ---------- explosion y detalle de piezas ----------
+const MET_CORTO = { vel_max: 'Vel. punta', acel: 'Aceleración', agarre_del: 'Agarre del.',
+                    agarre_tras: 'Agarre tras.', estabilidad: 'Estabilidad', frenada: 'Frenada', masa_kg: 'Masa' };
+
+function chips(efecto) {
+  return datos.metricas.filter(m => efecto[m]).map(m => {
+    const v = efecto[m];
+    const txt = m === 'masa_kg' ? `${v > 0 ? '+' : ''}${v} kg` : `${v > 0 ? '▲ +' : '▼ '}${v}`;
+    const bueno = m === 'masa_kg' ? v < 0 : v > 0;
+    return `<i class="${bueno ? 'bueno' : 'malo'}">${MET_CORTO[m] || m} ${txt}</i>`;
+  }).join('');
+}
+
+function tablaOpciones(c) {
+  const ops = datos.componentes[c];
+  if (!ops) return '';
+  const actual = sel.cfg[c] || '';
+  const fila = (o, e) => `<button class="opc ${actual === o ? 'act' : ''}" data-comp="${c}" data-opc="${o}">` +
+    `<b>${o || 'Estándar'}</b>${e ? chips(e) : '<i class="neutro">sin cambios</i>'}` +
+    `${e ? `<small>confianza ${e.confianza}</small>` : ''}</button>`;
+  return `<h4>${NOMBRES[c] || c}</h4>` + fila('', null) +
+         Object.entries(ops).map(([o, e]) => fila(o, e)).join('');
+}
+
+function mostrarPieza(id) {
+  const el = $('pieza');
+  if (!id) { el.hidden = true; el.innerHTML = ''; return; }
+  const p = PIEZAS[id], tipo = datos.tipos.find(t => t.id === sel.tipo);
+  const txt = v => (typeof v === 'function' ? v(tipo) : v);
+  el.innerHTML = `<button class="cerrar" aria-label="Cerrar">×</button><h3>${p.nombre}</h3>` +
+    `<p>${txt(p.desc)}</p><h4>Qué hace</h4><p>${txt(p.hace)}</p>` +
+    `<h4>Efecto en el kart</h4><p>${txt(p.efecto)}</p>` +
+    (p.comps || []).map(tablaOpciones).join('') +
+    (p.nota ? `<p class="aviso">${p.nota}</p>` : '');
+  el.hidden = false;
+}
+
+function encuadrar() {
+  const caja = new THREE.Box3().setFromObject(kart);
+  const c = caja.getCenter(new THREE.Vector3());
+  const r = caja.getSize(new THREE.Vector3()).length() / 2;
+  const dist = r / Math.sin(THREE.MathUtils.degToRad(camera.fov / 2));
+  const dir = camera.position.clone().sub(controls.target).normalize();
+  controls.target.copy(c);
+  camera.position.copy(c).addScaledVector(dir, dist);
+  controls.update();
+}
+
+$('explosion').oninput = e => {
+  piezas.explotar(e.target.value / 100);
+  cotas.visible($('chkCotas').checked && piezas.t < 0.02);   // las cotas solo valen con el kart montado
+};
+$('explosion').onchange = () => { if (piezas.t > 0.02) encuadrar(); };
+$('chkCotas').onchange = e => cotas.visible(e.target.checked && piezas.t < 0.02);
+
+// clic en una pieza (no cuenta si el raton se arrastro para girar la camara)
+const rayo = new THREE.Raycaster(), puntero = new THREE.Vector2();
+let pulsado = null;
+renderer.domElement.addEventListener('pointerdown', e => { pulsado = [e.clientX, e.clientY, performance.now()]; });
+renderer.domElement.addEventListener('pointerup', e => {
+  if (!pulsado) return;
+  const mov = Math.hypot(e.clientX - pulsado[0], e.clientY - pulsado[1]), ms = performance.now() - pulsado[2];
+  pulsado = null;
+  if (e.button !== 0 || mov > 5 || ms > 500) return;
+  const r = renderer.domElement.getBoundingClientRect();
+  puntero.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  rayo.setFromCamera(puntero, camera);
+  const id = piezas.pick(rayo);
+  piezas.elegir(id);
+  mostrarPieza(id);
+});
+
+// botones de la tarjeta: cerrar y probar una opcion de la pieza
+$('pieza').onclick = e => {
+  if (e.target.closest('.cerrar')) { piezas.elegir(null); mostrarPieza(null); return; }
+  const b = e.target.closest('[data-comp]');
+  if (!b) return;
+  const c = b.dataset.comp, o = b.dataset.opc;
+  sel.cfg[c] = o;
+  const s = document.querySelector(`select[data-c="${c}"]`);
+  if (s) s.value = o;
+  refrescar();
+  mostrarPieza(piezas.sel);
+};
 
 (function bucle() {
   requestAnimationFrame(bucle);

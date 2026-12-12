@@ -21,8 +21,10 @@
       <button data-v="frontal">Frontal</button>
       <button data-v="trasera">Trasera</button>
       <label class="chk"><input type="checkbox" id="chkCotas" checked> Cotas</label>
+      <label class="chk">Explosión <input type="range" id="explosion" min="0" max="100" value="0"></label>
     </div>
-    <p id="ayuda">Arrastrar: rotar · Rueda: zoom · Clic derecho: desplazar</p>
+    <div id="pieza" class="tarjeta" hidden></div>
+    <p id="ayuda">Arrastrar: rotar · Rueda: zoom · Clic derecho: desplazar · Clic en una pieza: detalle</p>
   </main>
   <aside id="panel">
     <h1>Kart Anatomy</h1>

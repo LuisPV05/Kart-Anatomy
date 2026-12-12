@@ -32,3 +32,18 @@ label select { margin-top: 3px; }
 #tiempo { margin-top: 10px; }
 
 .mapa { width: 100%; height: auto; background: #0b1117; border: 1px solid #22313d; border-radius: 6px; margin: 6px 0 2px; }
+
+#explosion { width: 110px; vertical-align: middle; accent-color: #e67e22; }
+.tarjeta { position: absolute; top: 64px; right: 14px; width: 310px; max-height: calc(100% - 90px); overflow-y: auto;
+           background: #101820ee; border: 1px solid #2a3b49; border-radius: 10px; padding: 14px 16px; z-index: 3; font-size: 13px; }
+.tarjeta[hidden] { display: none; }
+.tarjeta h3 { margin: 0 24px 6px 0; font-size: 15px; }
+.tarjeta h4 { margin: 12px 0 4px; font-size: 11px; opacity: .6; letter-spacing: .08em; text-transform: uppercase; }
+.tarjeta p { margin: 0 0 6px; line-height: 1.45; }
+.tarjeta .cerrar { position: absolute; top: 8px; right: 8px; padding: 0 8px; font-size: 18px; line-height: 24px; }
+.tarjeta .opc { display: block; width: 100%; text-align: left; margin: 0 0 5px; padding: 6px 8px; font-size: 12px; }
+.tarjeta .opc.act { border-color: #e67e22; background: #2a1f14; }
+.tarjeta .opc b { display: block; margin-bottom: 2px; }
+.tarjeta .opc i { display: inline-block; font-style: normal; font-size: 11px; margin: 0 6px 2px 0; }
+.tarjeta .opc i.bueno { color: #2ecc71; } .tarjeta .opc i.malo { color: #e74c3c; } .tarjeta .opc i.neutro { opacity: .55; }
+.tarjeta .opc small { display: block; opacity: .5; font-size: 10px; }
