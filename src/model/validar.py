@@ -59,6 +59,8 @@ def main():
         res = fi.simular(p0, R0)
         t_mod, t_real = res["tiempo_s"], float(r.tiempo_s)
         media_real = len(R0) / t_real * 3.6
+        linea = r.circuito.endswith("_linea")     # trazada ideal: el factor de trazada que falte ya es pequeño
+        razon = {**RAZONABLE, "trazada (radio)": (0.9, 1.15)} if linea else RAZONABLE
         print(f"\n=== {r.tipo} en {r.circuito} ({r.fuente}) ===")
         print(f"  real   {t_real:7.3f} s   velocidad media {media_real:5.1f} km/h")
         print(f"  modelo {t_mod:7.3f} s   velocidad media {res['vmedia_kmh']:5.1f} km/h   (v.max {res['vmax_kmh']:.0f}, limite {p0['vmax']*3.6:.0f})")
@@ -73,13 +75,13 @@ def main():
             if f is None:
                 print(f"  {nombre:<20}{'--':>8}   ningun valor entre x0.4 y x3 lo consigue (no es el limite en este circuito)")
                 continue
-            lo, hi = RAZONABLE[nombre]
+            lo, hi = razon[nombre]
             print(f"  {nombre:<20}{f:>7.2f}x   {actual:>14.2f} -> {actual * f:<12.2f} {'SI' if lo <= f <= hi else 'no (fuera de ' + str(lo) + '-' + str(hi) + ')'}")
 
         print("\n  Compatibilidad trazada / agarre (con un solo dato hay muchas combinaciones validas):")
         print(f"  {'trazada (radio)':<18}{'agarre necesario':>18}")
         aj_t, aj_m = AJUSTES["trazada (radio)"], AJUSTES["agarre (mu_base)"]
-        for ft in (1.0, 1.15, 1.3, 1.45, 1.6):
+        for ft in ((0.9, 1.0, 1.1, 1.2) if linea else (1.0, 1.15, 1.3, 1.45, 1.6)):
             R1 = aj_t(p0, R0, ft)[1]
             fm = resolver(lambda x: tiempo(*aj_m(p0, R1, x)), t_real)
             txt = "--" if fm is None else f"x{fm:.2f}  (mu {p0['mu_f'] * fm:.2f})"
