@@ -1,0 +1,2 @@
+tanda,fecha,hora,circuito,kart_tipo,temperatura_c,humedad_pct,lluvia_24h_mm,fuente_clima,notas
+t1,2026-10-01,18:45,campillos,kc_4t,23.4,63,0,Open-Meteo ERA5,todos los karts de la tabla son KC+ (4T 390 cc) segun el piloto; hora indicada por el piloto

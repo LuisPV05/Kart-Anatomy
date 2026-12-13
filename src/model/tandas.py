@@ -68,6 +68,13 @@ def main():
         if len(r):
             conocida = min(conocida, float(r.tiempo_s.min()))
 
+    ruta_meta = fi.RAW / f"tandas_{a.circuito}_meta.csv"
+    if ruta_meta.exists():
+        for m in pd.read_csv(ruta_meta, dtype=str).fillna("").itertuples():
+            clima = f", {m.temperatura_c} C, lluvia 24 h: {m.lluvia_24h_mm} mm" if m.temperatura_c else ""
+            print(f"Tanda {m.tanda}: {m.fecha} {m.hora}, kart {m.kart_tipo}{clima}")
+            if m.kart_tipo and m.kart_tipo != a.tipo:
+                print(f"  AVISO: la tanda es de {m.kart_tipo} y estas comparando con {a.tipo}")
     print(f"Tanda: {len(filas)} pilotos, {sum(len(f['vueltas']) for f in filas)} vueltas")
     print(f"Mejor vuelta de cada piloto: min {orden[0]:.3f} | media de las 3 mejores {st.mean(orden[:3]):.3f} | "
           f"mediana {st.median(orden):.3f} | max {orden[-1]:.3f} s  (rango {(orden[-1] / orden[0] - 1) * 100:.1f} %)")
