@@ -62,12 +62,24 @@ def desplazamientos(xy, semiancho):
     return u, N
 
 
-def a_circuito(xy):
-    """Remuestrea a 1 m exacto y calcula el radio de curva en cada punto (como trazado_osm.py)."""
+def a_circuito(xy, escala=1.0):
+    """Remuestrea a 1 m exacto y calcula el radio de curva en cada punto (como trazado_osm.py).
+
+    escala: pasa la geometria a metros OFICIALES. La linea central ya viene suavizada y su polilinea
+    es algo mas corta que los metros que representa (p.ej. 1569 frente a 1588): si no se corrige,
+    la linea sale artificialmente mas corta y rapida. Ademas no se vuelve a suavizar la posicion
+    (la central ya lo esta), para que alfa = 0 reproduzca la linea central.
+    """
+    xy = xy * escala
     n = int(round(to.longitud(np.vstack([xy, xy[:1]]))))
     xy = to.remuestrear(xy, n)
     xy = xy * (n / to.longitud(np.vstack([xy, xy[:1]])))
-    kap, xy = to.curvatura(xy)
+    sigma = to.SIGMA_TRAZADO
+    to.SIGMA_TRAZADO = 0.0
+    try:
+        kap, xy = to.curvatura(xy)
+    finally:
+        to.SIGMA_TRAZADO = sigma
     mask = np.abs(kap) > 1 / to.R_RECTA
     R = np.where(mask, np.clip(1 / np.maximum(np.abs(kap), 1e-9), to.R_MIN, None), np.nan)
     return xy, R, np.where(mask, np.sign(kap), 0).astype(int)
@@ -85,6 +97,7 @@ def main():
     xy = centro[["x_m", "y_m"]].to_numpy()
     h = a.ancho / 2 - a.margen
     u, N = desplazamientos(xy, h)
+    escala = len(xy) / to.longitud(np.vstack([xy, xy[:1]]))     # polilinea de la central -> metros oficiales
 
     tipos, efectos, fis, _ = fi.cargar_todo()
     prm = fi.parametros(a.tipo, {}, tipos, efectos, fis)
@@ -93,7 +106,7 @@ def main():
     print(f"\n  {'alfa':>5} {'longitud':>9} {'radio min':>10} {'radio medio curva':>18} {'vuelta ' + a.tipo:>14}")
     cands = {}
     for al in ALFAS:
-        xy2, R, sentido = a_circuito(xy + N * (al * u)[:, None])
+        xy2, R, sentido = a_circuito(xy + N * (al * u)[:, None], escala)
         t = fi.simular(prm, np.where(np.isnan(R), np.inf, R))["tiempo_s"]
         cands[al] = (t, xy2, R, sentido)
         print(f"  {al:>5.2f} {len(R):>7} m {np.nanmin(R):>8.1f} m {np.nanmean(R):>16.1f} m {t:>12.2f} s")
