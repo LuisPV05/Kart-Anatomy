@@ -16,12 +16,32 @@ SALIDA = fi.RAIZ / "web" / "assets" / "fisica.json"
 CONSTANTES = ["G", "RHO", "CRR", "ETA", "REPARTO_TRAS", "K_FRENO", "K_EQUILIBRIO"]
 
 
+def nombre_circuito(stem):
+    base = stem.replace("circuito_", "")
+    if base.endswith("_linea"):
+        return base[:-6].replace("_", " ").capitalize() + " (trazada ideal)"
+    if (fi.RAW / f"{stem}_linea.csv").exists():
+        return base.replace("_", " ").capitalize() + " (línea central)"
+    return base.replace("_", " ").capitalize()
+
+
+def calibrados():
+    """Tipos calibrados con datos reales (data/raw/calibracion.csv): el visor lo dice en pantalla."""
+    ruta = fi.RAW / "calibracion.csv"
+    if not ruta.exists():
+        return {}
+    df = pd.read_csv(ruta)
+    return {t: {"parametro": g.iloc[-1]["parametro"], "fecha": str(g.iloc[-1]["fecha"]),
+                "objetivo_s": float(g.iloc[-1]["objetivo_s"]), "tandas": str(g.iloc[-1]["tandas"])}
+            for t, g in df.groupby("tipo")}
+
+
 def circuitos():
     res = []
-    for f in sorted(fi.RAW.glob("circuito_*.csv")):
+    for f in sorted(fi.RAW.glob("circuito_*.csv"), key=lambda f: (not f.stem.endswith("_linea"), f.stem)):
         df = pd.read_csv(f)
         item = {"id": f.stem,
-                "nombre": f.stem.replace("circuito_", "").replace("_", " ").capitalize(),
+                "nombre": nombre_circuito(f.stem),
                 "longitud_m": int(len(fi.discretizar(df)))}
         if "x_m" in df.columns:        # trazado real por puntos (1 m): radios + mapa
             R = fi.discretizar(df)
@@ -48,6 +68,7 @@ def exportar():
         "constantes": {k: getattr(fi, k) for k in CONSTANTES},
         "coef": fi.COEF,
         "sigma": fi.SIGMA,
+        "calibrados": calibrados(),
         "tipos": tipos,
         "circuitos": circuitos(),
     }

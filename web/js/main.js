@@ -329,7 +329,8 @@ function pintarTiempo() {
     `<polyline points="${linea(base.v)}" fill="none" stroke="#6b7a88" stroke-width="1.2"/>` +
     `<polyline points="${linea(act.v)}" fill="none" stroke="#e67e22" stroke-width="1.4"/></svg>` +
     `<p class="aviso">${circ.xy ? 'Trazado real (OpenStreetMap), radios estimados.' : 'Circuito esquemático de ejemplo.'} ` +
-    `Parámetros sin calibrar: sirve para comparar cambios, no para predecir el cronómetro.</p>`;
+    `${fis.calibrados && fis.calibrados[tipo.id] ? 'Agarre calibrado con una tanda real (' + fis.calibrados[tipo.id].tandas + '): fija el nivel, no valida el efecto de las piezas.' : 'Parámetros sin calibrar.'} ` +
+    `Sirve para comparar cambios, no para predecir el cronómetro.</p>`;
   programarIncertidumbre(tipo, R);
 }
 
