@@ -52,3 +52,6 @@ label select { margin-top: 3px; }
 .histo { width: 100%; height: 46px; background: #0b1117; border: 1px solid #22313d; border-radius: 6px; margin: 4px 0 2px; }
 .veredicto { margin: 4px 0 6px; font-size: 13px; font-weight: 600; }
 .veredicto.bueno { color: #2ecc71; } .veredicto.malo { color: #e74c3c; } .veredicto.neutro { opacity: .7; }
+
+.acciones { display: flex; gap: 8px; margin: 0 0 8px; }
+.acciones button { flex: 1; font-size: 12px; padding: 6px 8px; }

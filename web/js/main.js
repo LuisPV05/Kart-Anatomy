@@ -335,7 +335,7 @@ function pintarTiempo() {
 }
 
 $('circuito').innerHTML = fis.circuitos.map(c => `<option value="${c.id}">${c.nombre} · ${c.longitud_m} m</option>`).join('');
-$('circuito').onchange = ev => { sel.circuito = ev.target.value; pintarTiempo(); };
+$('circuito').onchange = ev => { sel.circuito = ev.target.value; pintarTiempo(); guardarHash(); };
 
 function refrescar() {
   pintarKart();
@@ -354,8 +354,59 @@ function refrescar() {
 
   $('notas').innerHTML = Object.entries(sel.cfg).filter(([, o]) => o)
     .map(([c, o]) => `<li>${NOMBRES[c] || c} ${o}: confianza ${datos.componentes[c][o].confianza}</li>`).join('');
+  guardarHash();
 }
 
+// ---------- enlace al setup: el estado vive en la URL (#tipo=...&circ=...&pieza=opcion) ----------
+const tiene = (obj, clave) => Object.prototype.hasOwnProperty.call(obj, clave);
+
+function guardarHash() {
+  const p = new URLSearchParams();
+  p.set('tipo', sel.tipo);
+  p.set('circ', sel.circuito);
+  for (const [c, o] of Object.entries(sel.cfg)) if (o) p.set(c, o);
+  history.replaceState(null, '', '#' + p.toString());
+}
+
+// La URL es entrada externa: solo se aceptan valores que existan en las tablas.
+function aplicarHash() {
+  const p = new URLSearchParams(location.hash.slice(1));
+  const tipo = p.get('tipo'), circ = p.get('circ');
+  if (datos.tipos.some(t => t.id === tipo)) sel.tipo = tipo;
+  if (fis.circuitos.some(c => c.id === circ)) sel.circuito = circ;
+  sel.cfg = {};
+  for (const [c, ops] of Object.entries(datos.componentes)) {
+    const o = p.get(c);
+    if (o && tiene(ops, o)) sel.cfg[c] = o;
+  }
+  $('tipo').value = sel.tipo;
+  $('circuito').value = sel.circuito;
+  document.querySelectorAll('select[data-c]').forEach(s => { s.value = sel.cfg[s.dataset.c] || ''; });
+}
+
+$('enlace').onclick = async () => {
+  guardarHash();
+  const b = $('enlace');
+  try {
+    await navigator.clipboard.writeText(location.href);
+    b.textContent = '¡Enlace copiado!';
+  } catch (e) {
+    window.prompt('Copia este enlace:', location.href);
+  }
+  setTimeout(() => { b.textContent = 'Copiar enlace'; }, 1800);
+};
+
+$('reiniciar').onclick = () => {
+  sel.cfg = {};
+  document.querySelectorAll('select[data-c]').forEach(s => { s.value = ''; });
+  piezas.elegir(null);
+  mostrarPieza(null);
+  refrescar();
+};
+
+window.addEventListener('hashchange', () => { aplicarHash(); refrescar(); });
+
+aplicarHash();
 refrescar();
 
 // ---------- explosion y detalle de piezas ----------
