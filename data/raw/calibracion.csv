@@ -1,0 +1,2 @@
+fecha,tipo,parametro,antes,despues,criterio,objetivo_s,tandas,nota
+2026-12-14,kc_4t,mu_base,1.05,1.195,top3,87.344,tandas_campillos.csv (17 pilotos),fija el nivel de agarre con una sola tanda; no valida las piezas
