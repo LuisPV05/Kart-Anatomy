@@ -1,4 +1,6 @@
 """Modelo fisico, herramientas de validacion, clima y sincronizacion de los JSON con los CSV."""
+import contextlib
+import io
 import json
 import tempfile
 import unittest
@@ -120,7 +122,7 @@ class TestSincronizacion(unittest.TestCase):
     def test_efectos_json_esta_al_dia(self):
         with tempfile.TemporaryDirectory() as d:
             salida = Path(d) / "efectos.json"
-            with mock.patch.object(mod_efectos, "SALIDA", salida):
+            with mock.patch.object(mod_efectos, "SALIDA", salida), contextlib.redirect_stdout(io.StringIO()):
                 mod_efectos.exportar()
             nuevo = json.loads(salida.read_text(encoding="utf-8"))
         actual = json.loads((c.RAIZ / "web" / "assets" / "efectos.json").read_text(encoding="utf-8"))
@@ -129,7 +131,7 @@ class TestSincronizacion(unittest.TestCase):
     def test_fisica_json_esta_al_dia(self):
         with tempfile.TemporaryDirectory() as d:
             salida = Path(d) / "fisica.json"
-            with mock.patch.object(exportar_fisica, "SALIDA", salida):
+            with mock.patch.object(exportar_fisica, "SALIDA", salida), contextlib.redirect_stdout(io.StringIO()):
                 exportar_fisica.exportar()
             nuevo = json.loads(salida.read_text(encoding="utf-8"))
         actual = json.loads((c.RAIZ / "web" / "assets" / "fisica.json").read_text(encoding="utf-8"))

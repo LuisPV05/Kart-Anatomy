@@ -39,6 +39,6 @@ def datos_temporales():
     """Copia de data/raw en una carpeta temporal y apunta los modulos a ella: las pruebas nunca tocan tus datos."""
     with tempfile.TemporaryDirectory() as d:
         raw = Path(d) / "raw"
-        shutil.copytree(RAIZ / "data" / "raw", raw, ignore=shutil.ignore_patterns("trazados"))
+        shutil.copytree(RAIZ / "data" / "raw", raw, ignore=shutil.ignore_patterns("trazados", "calibracion.csv"))
         with mock.patch.object(fi, "RAW", raw), mock.patch.object(mod_efectos, "RAW", raw):
             yield raw
